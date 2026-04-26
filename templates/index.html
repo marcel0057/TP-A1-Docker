@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow — Planificateur</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --card: #1a1a28;
+      --border: #2a2a3d;
+      --purple: #7c3aed;
+      --purple-light: #a855f7;
+      --purple-glow: rgba(124, 58, 237, 0.15);
+      --green: #10b981;
+      --green-glow: rgba(16, 185, 129, 0.15);
+      --white: #f1f0f5;
+      --muted: #6b6b8a;
+      --danger: #ef4444;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+
+    .logo span { color: var(--purple-light); }
+
+    .badge {
+      background: var(--purple-glow);
+      border: 1px solid var(--purple);
+      color: var(--purple-light);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    /* BANNER */
+    .banner {
+      background: linear-gradient(135deg, var(--purple-glow), var(--green-glow));
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .banner strong { color: var(--purple-light); }
+
+    /* MAIN */
+    main {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    /* STATS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      text-align: center;
+    }
+
+    .stat-card .number {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .stat-card .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-total .number { color: var(--purple-light); }
+    .stat-done .number  { color: var(--green); }
+    .stat-pending .number { color: #f59e0b; }
+
+    /* FORM */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-card h2 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .form-row input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-row input[type="text"]:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px var(--purple-glow);
+    }
+
+    .form-row input::placeholder { color: var(--muted); }
+
+    select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select:focus { border-color: var(--purple); }
+
+    .btn-add {
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 1.5rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-add:active { transform: translateY(0); }
+
+    /* TASKS */
+    .tasks-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .tasks-header h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .task-count {
+      background: var(--purple-glow);
+      color: var(--purple-light);
+      border: 1px solid var(--purple);
+      border-radius: 20px;
+      padding: 0.2rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    .task-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .task-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color 0.2s, transform 0.1s;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-item:hover {
+      border-color: var(--purple);
+      transform: translateX(3px);
+    }
+
+    .task-item.done {
+      opacity: 0.5;
+      border-color: var(--green);
+    }
+
+    .task-item.done .task-title { text-decoration: line-through; color: var(--muted); }
+
+    .priority-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .priority-dot.high   { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+    .priority-dot.medium { background: #f59e0b;       box-shadow: 0 0 6px #f59e0b; }
+    .priority-dot.low    { background: var(--green);  box-shadow: 0 0 6px var(--green); }
+
+    .task-info { flex: 1; }
+
+    .task-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .task-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .priority-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .priority-badge.high   { background: rgba(239,68,68,0.15);  color: var(--danger); border: 1px solid var(--danger); }
+    .priority-badge.medium { background: rgba(245,158,11,0.15); color: #f59e0b;       border: 1px solid #f59e0b; }
+    .priority-badge.low    { background: var(--green-glow);     color: var(--green);  border: 1px solid var(--green); }
+
+    .task-actions { display: flex; gap: 0.5rem; }
+
+    .btn-icon {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .btn-done {
+      background: var(--green-glow);
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .btn-done:hover { background: var(--green); color: #000; }
+
+    .btn-delete {
+      background: rgba(239,68,68,0.1);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-delete:hover { background: var(--danger); color: white; }
+
+    /* EMPTY STATE */
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+
+    .empty .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty p { font-size: 0.9rem; }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    footer span { color: var(--purple-light); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    Task<span>Flow</span>
+  </div>
+  <div class="badge">Dockerisé ✓</div>
+</header>
+
+<div class="banner">
+  <strong>"Bonjour à tous</strong> — Ceci est une simple application conteneurisée avec Docker par <strong>Axel !"</strong>
+</div>
+
+<main>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card stat-total">
+      <div class="number">{{ tasks|length }}</div>
+      <div class="label">Total</div>
+    </div>
+    <div class="stat-card stat-done">
+      <div class="number">{{ tasks|selectattr('done')|list|length }}</div>
+      <div class="label">Terminées</div>
+    </div>
+    <div class="stat-card stat-pending">
+      <div class="number">{{ tasks|rejectattr('done')|list|length }}</div>
+      <div class="label">En cours</div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-card">
+    <h2>+ Nouvelle tâche</h2>
+    <form action="/add" method="POST">
+      <div class="form-row">
+        <input type="text" name="title" placeholder="Nom de la tâche..." required>
+        <select name="priority">
+          <option value="high">🔴 Haute</option>
+          <option value="medium" selected>🟡 Moyenne</option>
+          <option value="low">🟢 Basse</option>
+        </select>
+        <button type="submit" class="btn-add">Ajouter →</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- TASK LIST -->
+  <div class="tasks-header">
+    <h2>Mes tâches</h2>
+    <span class="task-count">{{ tasks|length }} tâche(s)</span>
+  </div>
+
+  <div class="task-list">
+    {% if tasks %}
+      {% for task in tasks|reverse %}
+      <div class="task-item {% if task.done %}done{% endif %}">
+        <div class="priority-dot {{ task.priority }}"></div>
+        <div class="task-info">
+          <div class="task-title">{{ task.title }}</div>
+          <div class="task-meta">Ajoutée le {{ task.created_at }}</div>
+        </div>
+        <span class="priority-badge {{ task.priority }}">
+          {% if task.priority == 'high' %}Haute{% elif task.priority == 'medium' %}Moyenne{% else %}Basse{% endif %}
+        </span>
+        <div class="task-actions">
+          <a href="/done/{{ task.id }}" class="btn-icon btn-done">
+            {% if task.done %}↩{% else %}✓{% endif %}
+          </a>
+          <a href="/delete/{{ task.id }}" class="btn-icon btn-delete">✕</a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">
+        <div class="icon">📋</div>
+        <p>Aucune tâche pour l'instant.<br>Ajoute ta première tâche ci-dessus !</p>
+      </div>
+    {% endif %}
+  </div>
+
+</main>
+
+<footer>
+  TaskFlow — Conteneurisé avec <span>Docker</span> · Développé par <span>Axel</span>
+</footer>
+
+</body>
+</html>

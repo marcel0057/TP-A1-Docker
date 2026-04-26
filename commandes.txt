@@ -1,0 +1,17 @@
+# Historique des commandes - TP A1 Docker
+# Auteur : Axel (theownghost)
+
+# 1. Construction de l'image Docker
+docker build -t theownghost/axel-flask-app .
+
+# 2. Connexion à Docker Hub
+docker login -u theownghost
+
+# 3. Push de l'image sur Docker Hub
+docker push theownghost/axel-flask-app
+
+# 4. Lancement du conteneur
+docker run -d -p 5000:5000 --name taskflow theownghost/axel-flask-app
+
+# 5. Vérification du conteneur en cours d'exécution
+docker ps
